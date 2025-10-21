@@ -1,0 +1,4 @@
+id,password,country,dob,firstname,lastname
+john123,MyPass123,US,01/15/1990,John,Doe
+jane456,SecurePass456,US,05/20/1985,Jane,Smith
+mike789,StrongPass789,US,12/10/1988,Mike,Johnson

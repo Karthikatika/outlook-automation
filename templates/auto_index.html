@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatic Outlook Account Creator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            border: 2px dashed #28a745;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 10px;
+        }
+        
+        .status-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0078d4, #106ebe);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .csv-format {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Automatic Outlook Account Creator</h1>
+            <p>Fills ALL fields automatically - just upload your CSV and watch it work!</p>
+        </div>
+        
+        <div class="content">
+            <!-- Features -->
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">📧</div>
+                    <h3>Email Address</h3>
+                    <p>Automatically fills email field</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔑</div>
+                    <h3>Password</h3>
+                    <p>Automatically fills password field</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Country</h3>
+                    <p>Automatically selects country</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎂</div>
+                    <h3>Date of Birth</h3>
+                    <p>Automatically fills DOB fields</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>Names</h3>
+                    <p>Automatically fills first & last name</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>CAPTCHA</h3>
+                    <p>Pauses for manual CAPTCHA solving</p>
+                </div>
+            </div>
+            
+            <!-- CSV Format Instructions -->
+            <div class="alert alert-info">
+                <strong>📋 CSV Format Required:</strong><br>
+                Your CSV file must have these columns: <code>id, password, country, dob, firstname, lastname</code><br>
+                <div class="csv-format">
+                    id,password,country,dob,firstname,lastname<br>
+                    john123,MyPass123,US,01/15/1990,John,Doe<br>
+                    jane456,SecurePass456,US,05/20/1985,Jane,Smith
+                </div>
+            </div>
+            
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <h3>📁 Upload CSV File</h3>
+                <p>Choose your CSV file to start automatic account creation</p>
+                <input type="file" id="csvFile" class="file-input" accept=".csv">
+                <button class="upload-btn" onclick="document.getElementById('csvFile').click()">
+                    Choose CSV File
+                </button>
+                <p id="fileName"></p>
+            </div>
+            
+            <!-- Status Section -->
+            <div class="status-section" id="statusSection" style="display: none;">
+                <h3>📊 Automation Status</h3>
+                
+                <div class="status-item">
+                    <span>Status:</span>
+                    <span id="statusValue">Ready</span>
+                </div>
+                
+                <div class="status-item">
+                    <span>Current Account:</span>
+                    <span id="currentAccount">-</span>
+                </div>
+                
+                <div class="status-item">
+                    <span>Progress:</span>
+                    <span id="progressText">0%</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="status-item">
+                    <span>Completed:</span>
+                    <span id="completedCount">0</span>
+                </div>
+                
+                <div class="status-item">
+                    <span>Failed:</span>
+                    <span id="failedCount">0</span>
+                </div>
+                
+                <div class="status-item">
+                    <span>Total:</span>
+                    <span id="totalCount">0</span>
+                </div>
+                
+                <!-- Error Display -->
+                <div id="errorDisplay" style="display: none;" class="alert alert-danger">
+                    <strong>Error:</strong> <span id="errorMessage"></span>
+                </div>
+            </div>
+            
+            <!-- Controls -->
+            <div id="controls" style="display: none; text-align: center;">
+                <button class="btn btn-danger" onclick="stopAutomation()">Stop Automation</button>
+                <button class="btn btn-primary" onclick="downloadResults()">Download Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statusInterval;
+        
+        // File upload handling
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                uploadFile(file);
+            }
+        });
+        
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    document.getElementById('statusSection').style.display = 'block';
+                    document.getElementById('controls').style.display = 'block';
+                    startStatusUpdates();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Upload failed: ' + error);
+            });
+        }
+        
+        function startStatusUpdates() {
+            statusInterval = setInterval(updateStatus, 2000);
+        }
+        
+        function updateStatus() {
+            fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                updateStatusDisplay(data);
+            })
+            .catch(error => {
+                console.error('Error fetching status:', error);
+            });
+        }
+        
+        function updateStatusDisplay(data) {
+            // Update status
+            const statusValue = document.getElementById('statusValue');
+            if (data.running) {
+                statusValue.textContent = 'Running...';
+                statusValue.style.color = '#28a745';
+            } else if (data.error) {
+                statusValue.textContent = 'Error';
+                statusValue.style.color = '#dc3545';
+                document.getElementById('errorDisplay').style.display = 'block';
+                document.getElementById('errorMessage').textContent = data.error;
+            } else {
+                statusValue.textContent = 'Ready';
+                statusValue.style.color = '#6c757d';
+            }
+            
+            // Update current account
+            document.getElementById('currentAccount').textContent = data.current_account || '-';
+            
+            // Update progress
+            const progress = Math.round(data.progress || 0);
+            document.getElementById('progressText').textContent = progress + '%';
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Update counts
+            document.getElementById('completedCount').textContent = data.completed || 0;
+            document.getElementById('failedCount').textContent = data.failed || 0;
+            document.getElementById('totalCount').textContent = data.total_accounts || 0;
+            
+            // Stop updates if not running
+            if (!data.running) {
+                clearInterval(statusInterval);
+            }
+        }
+        
+        function stopAutomation() {
+            fetch('/stop')
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+                clearInterval(statusInterval);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        function downloadResults() {
+            window.open('/download_results', '_blank');
+        }
+    </script>
+</body>
+</html>

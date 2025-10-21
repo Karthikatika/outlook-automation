@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outlook Account Creator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            border: 2px dashed #0078d4;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-section:hover {
+            border-color: #106ebe;
+            background: #f8f9ff;
+        }
+        
+        .upload-section.dragover {
+            border-color: #106ebe;
+            background: #e3f2fd;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,120,212,0.3);
+        }
+        
+        .status-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .status-label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-value {
+            color: #0078d4;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0078d4, #106ebe);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .results-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-captcha {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0078d4;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .csv-format {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Outlook Account Creator</h1>
+            <p>Upload CSV file and automatically create Outlook accounts</p>
+        </div>
+        
+        <div class="content">
+            <!-- CSV Format Instructions -->
+            <div class="alert alert-info">
+                <strong>📋 CSV Format Required:</strong><br>
+                Your CSV file must have these columns: <code>id, password, country, dob, firstname, lastname</code><br>
+                <div class="csv-format">
+                    id,password,country,dob,firstname,lastname<br>
+                    john123,MyPass123,US,01/15/1990,John,Doe<br>
+                    jane456,SecurePass456,US,05/20/1985,Jane,Smith
+                </div>
+            </div>
+            
+            <!-- Upload Section -->
+            <div class="upload-section" id="uploadSection">
+                <h3>📁 Upload CSV File</h3>
+                <p>Drag and drop your CSV file here or click to browse</p>
+                <input type="file" id="csvFile" class="file-input" accept=".csv">
+                <button class="upload-btn" onclick="document.getElementById('csvFile').click()">
+                    Choose CSV File
+                </button>
+                <p id="fileName" class="hidden"></p>
+            </div>
+            
+            <!-- Status Section -->
+            <div class="status-section" id="statusSection" style="display: none;">
+                <h3>📊 Automation Status</h3>
+                
+                <div class="status-item">
+                    <span class="status-label">Status:</span>
+                    <span class="status-value" id="statusValue">Ready</span>
+                </div>
+                
+                <div class="status-item">
+                    <span class="status-label">Current Account:</span>
+                    <span class="status-value" id="currentAccount">-</span>
+                </div>
+                
+                <div class="status-item">
+                    <span class="status-label">Progress:</span>
+                    <span class="status-value" id="progressText">0%</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="status-item">
+                    <span class="status-label">Completed:</span>
+                    <span class="status-value" id="completedCount">0</span>
+                </div>
+                
+                <div class="status-item">
+                    <span class="status-label">Failed:</span>
+                    <span class="status-value" id="failedCount">0</span>
+                </div>
+                
+                <div class="status-item">
+                    <span class="status-label">Total:</span>
+                    <span class="status-value" id="totalCount">0</span>
+                </div>
+            </div>
+            
+            <!-- CAPTCHA Alert -->
+            <div class="alert alert-warning hidden" id="captchaAlert">
+                <strong>🤖 CAPTCHA Required!</strong><br>
+                Please solve the CAPTCHA in the browser window and click "Continue" below.
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls" id="controls" style="display: none;">
+                <button class="btn btn-primary" id="continueBtn" onclick="continueAutomation()">
+                    Continue
+                </button>
+                <button class="btn btn-danger" id="stopBtn" onclick="stopAutomation()">
+                    Stop
+                </button>
+                <button class="btn btn-warning" id="downloadBtn" onclick="downloadResults()">
+                    Download Results
+                </button>
+            </div>
+            
+            <!-- Results Table -->
+            <div id="resultsSection" style="display: none;">
+                <h3>📋 Results</h3>
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Status</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statusInterval;
+        
+        // File upload handling
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                document.getElementById('fileName').classList.remove('hidden');
+                uploadFile(file);
+            }
+        });
+        
+        // Drag and drop handling
+        const uploadSection = document.getElementById('uploadSection');
+        
+        uploadSection.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+        
+        uploadSection.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+        });
+        
+        uploadSection.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.name.endsWith('.csv')) {
+                    document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+                    document.getElementById('fileName').classList.remove('hidden');
+                    uploadFile(file);
+                } else {
+                    alert('Please select a CSV file');
+                }
+            }
+        });
+        
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    document.getElementById('statusSection').style.display = 'block';
+                    document.getElementById('controls').style.display = 'flex';
+                    startStatusUpdates();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Upload failed: ' + error);
+            });
+        }
+        
+        function startStatusUpdates() {
+            statusInterval = setInterval(updateStatus, 1000);
+        }
+        
+        function updateStatus() {
+            fetch('/status')
+            .then(response => response.json())
+            .then(data => {
+                updateStatusDisplay(data);
+            })
+            .catch(error => {
+                console.error('Error fetching status:', error);
+            });
+        }
+        
+        function updateStatusDisplay(data) {
+            // Update status
+            const statusValue = document.getElementById('statusValue');
+            if (data.running) {
+                statusValue.innerHTML = '<span class="spinner"></span>Running';
+            } else if (data.error) {
+                statusValue.textContent = 'Error: ' + data.error;
+                statusValue.style.color = '#dc3545';
+            } else {
+                statusValue.textContent = 'Ready';
+                statusValue.style.color = '#0078d4';
+            }
+            
+            // Update current account
+            document.getElementById('currentAccount').textContent = data.current_account || '-';
+            
+            // Update progress
+            const progress = Math.round(data.progress || 0);
+            document.getElementById('progressText').textContent = progress + '%';
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Update counts
+            document.getElementById('completedCount').textContent = data.completed || 0;
+            document.getElementById('failedCount').textContent = data.failed || 0;
+            document.getElementById('totalCount').textContent = data.total_accounts || 0;
+            
+            // Show CAPTCHA alert if needed
+            const captchaAlert = document.getElementById('captchaAlert');
+            if (data.captcha_required) {
+                captchaAlert.classList.remove('hidden');
+            } else {
+                captchaAlert.classList.add('hidden');
+            }
+            
+            // Update results table
+            if (data.results && data.results.length > 0) {
+                updateResultsTable(data.results);
+                document.getElementById('resultsSection').style.display = 'block';
+            }
+            
+            // Stop updates if not running
+            if (!data.running && !data.captcha_required) {
+                clearInterval(statusInterval);
+            }
+        }
+        
+        function updateResultsTable(results) {
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+            
+            results.forEach(result => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.account}</td>
+                    <td><span class="status-badge status-${result.status}">${result.status}</span></td>
+                    <td>${new Date(result.timestamp).toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function continueAutomation() {
+            fetch('/continue')
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        function stopAutomation() {
+            fetch('/stop')
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+                clearInterval(statusInterval);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        function downloadResults() {
+            window.open('/download_results', '_blank');
+        }
+    </script>
+</body>
+</html>

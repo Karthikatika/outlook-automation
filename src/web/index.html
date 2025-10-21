@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Outlook Account Creator</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      padding: 20px; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 30px;
+    }
+    h1 { 
+      color: #333; 
+      text-align: center; 
+      margin-bottom: 30px;
+      font-size: 2.5em;
+    }
+    .upload-section {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      border: 2px dashed #dee2e6;
+    }
+    .csv-info {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+      border-left: 4px solid #2196f3;
+    }
+    .csv-info h3 {
+      margin: 0 0 10px 0;
+      color: #1976d2;
+    }
+    .csv-info code {
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    .file-input-wrapper {
+      position: relative;
+      display: inline-block;
+      margin: 10px 0;
+    }
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .file-input-button {
+      background: #007bff;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+    .file-input-button:hover {
+      background: #0056b3;
+    }
+    .upload-btn {
+      background: #28a745;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-left: 10px;
+    }
+    .upload-btn:hover {
+      background: #218838;
+    }
+    .refresh-btn {
+      background: #6c757d;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-left: 10px;
+    }
+    .refresh-btn:hover {
+      background: #5a6268;
+    }
+    table { 
+      border-collapse: collapse; 
+      width: 100%; 
+      margin-top: 20px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    th, td { 
+      border: 1px solid #dee2e6; 
+      padding: 12px; 
+      text-align: left;
+    }
+    th { 
+      background: #f8f9fa; 
+      font-weight: 600;
+      color: #495057;
+    }
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    tr:hover {
+      background: #e9ecef;
+    }
+    button { 
+      padding: 8px 16px; 
+      margin-right: 8px; 
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+    .start-btn {
+      background: #007bff;
+      color: white;
+    }
+    .start-btn:hover {
+      background: #0056b3;
+    }
+    .resume-btn {
+      background: #ffc107;
+      color: #212529;
+    }
+    .resume-btn:hover {
+      background: #e0a800;
+    }
+    .status { 
+      font-weight: bold; 
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .status.pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+    .status.filling {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    .status.waiting_captcha {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .status.completed {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status.failed {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #e9ecef;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      transition: width 0.3s ease;
+    }
+    .alert {
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 5px;
+      border-left: 4px solid;
+    }
+    .alert-success {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+    .alert-error {
+      background: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+  </style>
+  <script>
+    let jobs = [];
+    
+    async function uploadCsv(ev) {
+      ev.preventDefault();
+      const file = document.getElementById('csv').files[0];
+      if (!file) { 
+        showAlert('Please choose a CSV file', 'error');
+        return; 
+      }
+      
+      const fd = new FormData();
+      fd.append('file', file);
+      
+      try {
+        showAlert('Uploading CSV file...', 'info');
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        
+        if (!data.ok) { 
+          showAlert('Upload failed: ' + (data.error||''), 'error');
+          return; 
+        }
+        
+        showAlert(`Successfully uploaded ${data.count} accounts!`, 'success');
+        await refresh();
+      } catch (error) {
+        showAlert('Upload failed: ' + error.message, 'error');
+      }
+    }
+    
+    async function refresh() {
+      try {
+        const res = await fetch('/api/jobs');
+        const data = await res.json();
+        jobs = data.jobs;
+        
+        const tbody = document.querySelector('#jobs tbody');
+        tbody.innerHTML = '';
+        
+        if (jobs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #6c757d;">No accounts uploaded yet</td></tr>';
+          return;
+        }
+        
+        jobs.forEach(j => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${j.username}@outlook.com</strong></td>
+            <td>${j.firstName} ${j.lastName}</td>
+            <td><span class="status ${j.status}">${j.status.replace('_', ' ').toUpperCase()}</span></td>
+            <td>${j.notes||''}</td>
+            <td>
+              ${j.status === 'pending' || j.status === 'failed' ? 
+                `<button class="start-btn" onclick="startJob('${j.id}')">Start Creation</button>
+                 <button class="start-btn" style=\"background:#20c997;color:#fff;\" onclick=\"startInTab('${j.id}')\">Start in this tab</button>
+                 <button style=\"background:#17a2b8;color:#fff;\" onclick=\"openJob('${j.id}')\">Open Signup</button>
+                 <button style=\"background:#6f42c1;color:#fff;\" onclick=\"openLocal('${j.id}')\">Open In My Browser</button>
+                 <button style=\"background:#ff7f50;color:#fff;\" onclick=\"openPause('${j.id}')\">Open (pause)</button>` : ''}
+              ${j.status === 'waiting_captcha' ? 
+                `<button class="resume-btn" onclick="resumeJob('${j.id}')">Resume After CAPTCHA</button>` : ''}
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+        
+        updateProgress();
+      } catch (error) {
+        showAlert('Failed to refresh data: ' + error.message, 'error');
+      }
+    }
+    
+    function updateProgress() {
+      const completed = jobs.filter(j => j.status === 'completed').length;
+      const total = jobs.length;
+      const percentage = total > 0 ? (completed / total) * 100 : 0;
+      
+      const progressFill = document.querySelector('.progress-fill');
+      if (progressFill) {
+        progressFill.style.width = percentage + '%';
+      }
+      
+      const progressText = document.querySelector('.progress-text');
+      if (progressText) {
+        progressText.textContent = `${completed}/${total} accounts completed (${Math.round(percentage)}%)`;
+      }
+    }
+    
+    async function startJob(id) {
+      try {
+        const res = await fetch('/api/jobs/' + id + '/start', { method: 'POST' });
+        const data = await res.json();
+        
+        if (!data.ok) {
+          showAlert('Failed to start job: ' + (data.error || ''), 'error');
+          return;
+        }
+        
+        showAlert('Account creation started! A browser window will open.', 'success');
+        setTimeout(refresh, 1000);
+      } catch (error) {
+        showAlert('Failed to start job: ' + error.message, 'error');
+      }
+    }
+    
+    async function resumeJob(id) {
+      try {
+        const res = await fetch('/api/jobs/' + id + '/resume', { method: 'POST' });
+        const data = await res.json();
+        
+        if (!data.ok) {
+          showAlert('Failed to resume job: ' + (data.error || ''), 'error');
+          return;
+        }
+        
+        showAlert('Job resumed!', 'success');
+        setTimeout(refresh, 1000);
+      } catch (error) {
+        showAlert('Failed to resume job: ' + error.message, 'error');
+      }
+    }
+    
+    async function openJob(id) {
+      try {
+        const res = await fetch('/api/jobs/' + id + '/open', { method: 'POST' });
+        const data = await res.json();
+        if (!data.ok) { showAlert('Failed to open job: ' + (data.error||''), 'error'); return; }
+        showAlert('Opened signup page in browser. Solve CAPTCHA and click Resume when done.', 'success');
+        setTimeout(refresh, 1000);
+      } catch (error) {
+        showAlert('Failed to open job: ' + error.message, 'error');
+      }
+    }
+    
+    // Open the signup page in the user's browser (not Playwright) and copy account data to clipboard
+    async function openLocal(id) {
+      try {
+        const job = jobs.find(j => j.id === id);
+        if (!job) { showAlert('Job not found', 'error'); return; }
+
+        // Open signup page in a new tab (this runs in the client's browser, not server Playwright)
+        const url = 'https://signup.live.com/';
+        window.open(url, '_blank');
+
+        // Prepare a clipboard-friendly block of text with values to paste
+        const clipboardText = `Email: ${job.username}@outlook.com\nPassword: ${job.password}\nFirst name: ${job.firstName}\nLast name: ${job.lastName}\nCountry: ${job.country}\nDOB: ${job.dob}`;
+
+        // Try to copy to clipboard
+        try {
+          await navigator.clipboard.writeText(clipboardText);
+          showAlert('Signup page opened and credentials copied to clipboard. Paste them into the form fields.', 'success');
+        } catch (e) {
+          // Fallback: show the text in a prompt so user can copy manually
+          showAlert('Could not write to clipboard — a prompt will appear with the data to copy.', 'info');
+          window.prompt('Copy these values and paste into the signup form', clipboardText);
+        }
+      } catch (error) {
+        showAlert('Failed to open local browser: ' + error.message, 'error');
+      }
+    }
+
+    async function openPause(id) {
+      try {
+        const res = await fetch('/api/jobs/' + id + '/open?pause=1', { method: 'POST' });
+        const data = await res.json();
+        if (!data.ok) { showAlert('Failed to open job: ' + (data.error||''), 'error'); return; }
+        showAlert('Opened signup in controlled browser and paused. Submit the form manually and solve CAPTCHA, then click Resume.', 'success');
+        setTimeout(refresh, 1000);
+      } catch (error) {
+        showAlert('Failed to open job: ' + error.message, 'error');
+      }
+    }
+
+    // Start in the current browser tab: navigate to signup and copy credentials to clipboard
+    async function startInTab(id) {
+      try {
+        const job = jobs.find(j => j.id === id);
+        if (!job) { showAlert('Job not found', 'error'); return; }
+
+        const url = 'https://signup.live.com/';
+
+        // Copy credentials to clipboard first
+        const clipboardText = `Email: ${job.username}@outlook.com\nPassword: ${job.password}\nFirst name: ${job.firstName}\nLast name: ${job.lastName}\nCountry: ${job.country}\nDOB: ${job.dob}`;
+        try {
+          await navigator.clipboard.writeText(clipboardText);
+        } catch (e) {
+          // ignore clipboard failure — we'll still navigate
+        }
+
+        // Navigate current tab to signup page
+        window.location.href = url;
+
+        // After navigation the clipboard contents will still be available to paste into the form
+      } catch (error) {
+        showAlert('Failed to start in this tab: ' + error.message, 'error');
+      }
+    }
+
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      
+      const container = document.querySelector('.container');
+      const firstChild = container.firstChild;
+      container.insertBefore(alertDiv, firstChild);
+      
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 5000);
+    }
+    
+    function updateFileName() {
+      const fileInput = document.getElementById('csv');
+      const fileName = document.getElementById('file-name');
+      if (fileInput.files.length > 0) {
+        fileName.textContent = fileInput.files[0].name;
+      } else {
+        fileName.textContent = 'No file selected';
+      }
+    }
+    
+    window.addEventListener('load', () => {
+      refresh();
+      setInterval(refresh, 5000); // Auto-refresh every 5 seconds
+    });
+  </script>
+  </head>
+<body>
+  <div class="container">
+    <h1>🚀 Outlook Account Creator</h1>
+    
+    <div class="upload-section">
+      <div class="csv-info">
+        <h3>📋 CSV Format Required</h3>
+        <p>Your CSV file should have these columns (in any order):</p>
+        <p><code>username</code>, <code>password</code>, <code>country</code>, <code>dob</code>, <code>firstName</code>, <code>lastName</code></p>
+        <p><strong>Example:</strong></p>
+        <p><code>cannie.essa,$Champion99,United States,09-11-2000,Cannie,Essa</code></p>
+      </div>
+      
+      <form onsubmit="uploadCsv(event)">
+        <div class="file-input-wrapper">
+          <input id="csv" class="file-input" type="file" accept=".csv" onchange="updateFileName()" />
+          <button type="button" class="file-input-button">📁 Choose CSV File</button>
+        </div>
+        <div id="file-name" style="margin: 10px 0; color: #6c757d;">No file selected</div>
+        
+        <button type="submit" class="upload-btn">📤 Upload & Process</button>
+        <button type="button" class="refresh-btn" onclick="refresh()">🔄 Refresh</button>
+      </form>
+    </div>
+    
+    <div class="progress-bar" style="display: none;">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="progress-text" style="text-align: center; margin: 10px 0; font-weight: bold;"></div>
+
+    <table id="jobs">
+      <thead>
+        <tr>
+          <th>📧 Email Address</th>
+          <th>👤 Full Name</th>
+          <th>📊 Status</th>
+          <th>📝 Notes</th>
+          <th>⚡ Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5" style="text-align: center; color: #6c757d;">No accounts uploaded yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
+
+
+
